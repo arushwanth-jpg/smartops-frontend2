@@ -1,0 +1,141 @@
+
+<section class="teams-page">
+
+  <div class="page-header">
+    <div>
+      <h1>My Teams</h1>
+      <p class="page-subtitle">
+        Teams you are currently a member of
+      </p>
+    </div>
+
+    <button
+      class="refresh-button"
+      type="button"
+      (click)="loadTeams()"
+      [disabled]="loading">
+
+      <span class="refresh-icon">↻</span>
+      {{ loading ? 'Loading...' : 'Refresh' }}
+
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div
+    class="loading-state"
+    *ngIf="loading"
+    role="status">
+
+    <div class="spinner"></div>
+    <p>Loading your teams...</p>
+
+  </div>
+
+  <!-- Error -->
+  <div
+    class="error-state"
+    *ngIf="!loading && error"
+    role="alert">
+
+    <p>{{ error }}</p>
+
+    <button
+      type="button"
+      (click)="loadTeams()">
+      Try Again
+    </button>
+
+  </div>
+
+  <!-- Dynamic team cards -->
+  <div
+    class="teams-grid"
+    *ngIf="!loading && !error && teams.length > 0">
+
+    <article
+      class="team-card"
+      *ngFor="let team of teams">
+
+      <div class="team-card-header">
+
+        <div class="team-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+
+          </svg>
+        </div>
+
+        <span class="team-status">
+          Member
+        </span>
+
+      </div>
+
+      <div class="team-info">
+
+        <h2>{{ team.team_name }}</h2>
+
+        <p
+          class="team-description"
+          *ngIf="team.description">
+
+          {{ team.description }}
+
+        </p>
+
+        <p
+          class="team-description no-description"
+          *ngIf="!team.description">
+
+          No description available
+
+        </p>
+
+      </div>
+
+    </article>
+
+  </div>
+
+  <!-- Empty state -->
+  <div
+    class="empty-state"
+    *ngIf="!loading && !error && teams.length === 0">
+
+    <div class="empty-icon" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+
+      </svg>
+    </div>
+
+    <h2>No teams found</h2>
+
+    <p>
+      You are not currently a member of any teams.
+    </p>
+
+  </div>
+
+</section>
