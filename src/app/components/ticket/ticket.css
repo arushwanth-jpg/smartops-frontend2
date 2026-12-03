@@ -193,26 +193,26 @@ td:nth-child(6) {
   width: 125px;
 }
 
-th:nth-child(7),
+/* th:nth-child(7),
 td:nth-child(7) {
   width: 150px;
-}
+} */
 
-th:nth-child(8),
-td:nth-child(8) {
+th:nth-child(7),
+td:nth-child(7) {
   width: 220px;
 }
 
 /* WIDEN ACTION COLUMN */
 
-th:nth-child(9),
-td:nth-child(9) {
+th:nth-child(8),
+td:nth-child(8) {
   width: 170px;
 }
 
 /* Allow the long SLA heading to wrap. */
 
-th:nth-child(8) {
+th:nth-child(7) {
   white-space: normal;
   line-height: 1.4;
 }
@@ -453,12 +453,12 @@ tbody tr.clickable-ticket-row:focus-visible {
 
 /* ACTION COLUMN - KEEP BUTTONS BESIDE EACH OTHER */
 
-td:nth-child(9) {
+td:nth-child(8) {
   white-space: nowrap;
 }
 
-td:nth-child(9) .view-button,
-td:nth-child(9) .delete-button {
+td:nth-child(8) .view-button,
+td:nth-child(8) .delete-button {
   display: inline-flex;
   vertical-align: middle;
   margin: 0 5px 0 0;

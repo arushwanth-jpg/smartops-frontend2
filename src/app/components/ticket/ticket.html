@@ -109,7 +109,7 @@
             <th>Priority</th>
             <th>Category</th>
             <th>Team</th>
-            <th>Assigned To</th>
+            <!-- <th>Assigned To</th> -->
             <th>SLA Resolution Due Date</th>
             <th>Action</th>
           </tr>
@@ -184,10 +184,10 @@
               {{ getDisplayValue(ticket.team) }}
             </td>
 
-            <!-- ASSIGNED TO -->
+            <!-- ASSIGNED TO
             <td>
               {{ getAssignedToDisplay(ticket) }}
-            </td>
+            </td> -->
 
             <!-- SLA DUE -->
             <td>
@@ -268,7 +268,7 @@
           <!-- NO RESULTS -->
           <tr *ngIf="filteredTickets.length === 0">
             <td
-              colspan="9"
+              colspan="8"
               class="empty-table"
             >
               No tickets found.

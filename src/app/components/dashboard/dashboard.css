@@ -150,12 +150,6 @@
   margin-bottom: 16px;
 }
 
-.secondary-stats {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 24px;
-  margin-bottom: 24px;
-}
-
 .stat-card {
   min-width: 0;
   min-height: 90px;

@@ -1,1 +1,133 @@
 /* You can add global styles to this file, and also import other style files */
+/* Global SweetAlert2 font to match SmartOps */
+
+/* Global font for the entire SmartOps project */
+html,
+body {
+  font-family: 'Inter', sans-serif !important;
+}
+
+/* Apply Inter to all Angular components and their child elements */
+*,
+*::before,
+*::after {
+  font-family: 'Inter', sans-serif !important;
+}
+
+/* Form controls */
+button,
+input,
+select,
+textarea {
+  font-family: 'Inter', sans-serif !important;
+}
+
+/* Keep SVG text consistent */
+svg text {
+  font-family: 'Inter', sans-serif !important;
+}
+
+.swal2-popup,
+.swal2-title,
+.swal2-html-container,
+.swal2-content,
+.swal2-confirm,
+.swal2-cancel,
+.swal2-deny,
+.swal2-input,
+.swal2-textarea,
+.swal2-select,
+.swal2-validation-message,
+.swal2-footer {
+  font-family: 'Inter', sans-serif !important;
+}
+
+/* Match frontend button typography */
+.swal2-confirm,
+.swal2-cancel,
+.swal2-deny {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+/* Match frontend heading style */
+.swal2-title {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+}
+
+/* Match frontend message text */
+.swal2-html-container {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  color: #475569 !important;
+}
+
+/* Match frontend input fields */
+.swal2-input,
+.swal2-textarea,
+.swal2-select {
+  font-size: 13px !important;
+}
+
+/* Keep SweetAlert2 buttons consistent with SmartOps */
+.swal2-confirm {
+  background-color: #6557e8 !important;
+}
+
+.swal2-confirm:hover {
+  background-color: #5143d2 !important;
+}
+/* SweetAlert2 buttons matching SmartOps */
+.swal2-actions {
+  gap: 10px !important;
+}
+
+.swal2-confirm,
+.swal2-cancel,
+.swal2-deny {
+  border: 0 !important;
+  border-radius: 7px !important;
+  padding: 10px 16px !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.swal2-confirm {
+  background: #6557e8 !important;
+  color: #fff !important;
+}
+
+.swal2-confirm:hover {
+  background: #5143d2 !important;
+}
+
+.swal2-cancel {
+  background: #eef0f4 !important;
+  color: #344054 !important;
+}
+
+.swal2-cancel:hover {
+  background: #e2e5eb !important;
+}
+
+.swal2-deny {
+  background: #dc2626 !important;
+  color: #fff !important;
+}
+
+.swal2-deny:hover {
+  background: #b91c1c !important;
+}
+/* Keep SweetAlert2 above all Angular modals */
+.swal2-container {
+  z-index: 200000 !important;
+}
+
+.swal2-popup {
+  z-index: 200001 !important;
+}

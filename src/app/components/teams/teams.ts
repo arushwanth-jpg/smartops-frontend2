@@ -10,10 +10,17 @@ import { finalize } from 'rxjs';
 
 import { TeamMemberDashboardService } from '../../services/team-member-dashboard.service';
 
+interface TeamMember {
+  user_id: number | string;
+  name: string;
+}
+
 interface Team {
   id: number;
   team_name: string;
   description?: string;
+  members: TeamMember[];
+  member_count: number;
 }
 
 @Component({
@@ -26,6 +33,10 @@ interface Team {
 export class TeamMemberTeamsPage implements OnInit {
 
   teams: Team[] = [];
+  selectedTeam: Team | null = null;
+
+  membersLoading = false;
+  membersError = '';
 
   loading = false;
   error = '';
@@ -39,76 +50,195 @@ export class TeamMemberTeamsPage implements OnInit {
     this.loadTeams();
   }
 
+  /**
+   * Load the overview first to render the team cards,
+   * then load /teams/ to get the real member counts
+   * and member details.
+   */
   loadTeams(): void {
-    this.loading = true;
-    this.error = '';
+  this.loading = true;
+  this.error = '';
 
-    this.cdr.detectChanges();
+  this.dashboardService.getTeams()
+    .pipe(
+      finalize(() => {
+        this.loading = false;
+        this.cdr.detectChanges();
+      })
+    )
+    .subscribe({
+      next: (response: any) => {
+        const data = response?.Data ?? response?.data ?? response;
 
-    this.dashboardService.getOverview()
-      .pipe(
-        finalize(() => {
-          this.loading = false;
+        const rawTeams = Array.isArray(data)
+          ? data
+          : data?.results ?? data?.teams ?? data?.team_list ?? [];
 
-          // Force Angular to update the HTML
-          this.cdr.detectChanges();
-        })
-      )
-      .subscribe({
-        next: (response: any) => {
+        const teamList = Array.isArray(rawTeams)
+          ? rawTeams
+          : Array.isArray(rawTeams?.results)
+            ? rawTeams.results
+            : [];
 
-          const data =
-            response?.Data ??
-            response?.data ??
-            response;
+        this.teams = teamList.map((team: any, index: number) => {
+          const memberDetails = Array.isArray(team?.team_member_details)
+            ? team.team_member_details
+            : [];
 
-          const teamList =
-            data?.team_list ??
-            data?.teams ??
-            data?.teamList ??
-            [];
+          const rawMembers = memberDetails.length
+            ? memberDetails
+            : Array.isArray(team?.team_members)
+              ? team.team_members
+              : Array.isArray(team?.members)
+                ? team.members
+                : [];
 
-          const list = Array.isArray(teamList)
-            ? teamList
-            : Array.isArray(teamList?.results)
-              ? teamList.results
-              : [];
+          const members: TeamMember[] = rawMembers.map((member: any) => {
+            const user = member?.user ?? member?.member ?? member;
 
-          this.teams = list.map(
-            (team: any, index: number) => ({
-              id: team.id ?? index,
-              team_name:
-                team.team_name ??
-                team.name ??
-                team.team ??
-                'Unnamed Team',
-              description:
-                team.description ?? ''
-            })
-          );
+            const firstName = user?.first_name ?? '';
+            const lastName = user?.last_name ?? '';
+            const fullName = `${firstName} ${lastName}`.trim();
 
-          this.loading = false;
+            return {
+              user_id: user?.user_id ?? user?.id ?? member?.user_id ?? member?.id ?? '—',
+              name:
+                fullName ||
+                user?.name ||
+                user?.username ||
+                user?.email ||
+                'Unnamed user'
+            };
+          });
 
-          this.cdr.detectChanges();
+          return {
+            id: Number(team?.id ?? team?.team_id ?? index),
+            team_name: team?.team_name ?? team?.name ?? team?.team ?? 'Unnamed Team',
+            description: team?.description ?? '',
+            members,
+            member_count: members.length
+          };
+        });
 
-          console.log('Teams loaded:', this.teams);
-        },
+        this.cdr.detectChanges();
+      },
+      error: (error: any) => {
+        console.error('Teams API error:', error);
+        this.teams = [];
+        this.error =
+          error?.error?.detail ||
+          'Unable to load your teams.';
+      }
+    });
+}
 
-        error: (error: any) => {
+  /**
+   * Supports API responses that are:
+   * - an array
+   * - { data: [...] }
+   * - { Data: [...] }
+   * - { results: [...] }
+   * - { teams: [...] }
+   */
+  private extractTeams(response: any): any[] {
+    const data =
+      response?.Data ??
+      response?.data ??
+      response;
 
-          console.error('Teams overview error:', error);
+    const rawTeams = Array.isArray(data)
+      ? data
+      : data?.results ??
+        data?.teams ??
+        data?.team_list ??
+        data?.teamList ??
+        [];
 
-          this.teams = [];
+    if (Array.isArray(rawTeams)) {
+      return rawTeams;
+    }
 
-          this.error =
-            error?.error?.detail ||
-            'Unable to load your teams.';
+    if (Array.isArray(rawTeams?.results)) {
+      return rawTeams.results;
+    }
 
-          this.loading = false;
+    return [];
+  }
 
-          this.cdr.detectChanges();
-        }
-      });
+  /**
+   * Your API returns team_member_details with user
+   * objects containing id, first_name and last_name.
+   */
+  private mapTeamMembers(apiTeam: any): TeamMember[] {
+    const rawMembers =
+      apiTeam?.team_member_details ??
+      apiTeam?.members ??
+      apiTeam?.team_members ??
+      apiTeam?.member_list ??
+      apiTeam?.users ??
+      [];
+
+    const memberList = Array.isArray(rawMembers)
+      ? rawMembers
+      : Array.isArray(rawMembers?.results)
+        ? rawMembers.results
+        : [];
+
+    return memberList.map((member: any): TeamMember => {
+      const user =
+        member?.user ??
+        member?.member ??
+        member;
+
+      const userId =
+        user?.user_id ??
+        user?.id ??
+        member?.user_id ??
+        member?.id ??
+        '—';
+
+      const firstName =
+        user?.first_name ??
+        member?.first_name ??
+        '';
+
+      const lastName =
+        user?.last_name ??
+        member?.last_name ??
+        '';
+
+      const fullName =
+        `${firstName} ${lastName}`.trim();
+
+      return {
+        user_id: userId,
+        name:
+          fullName ||
+          user?.name ||
+          user?.username ||
+          user?.email ||
+          member?.name ||
+          member?.username ||
+          (userId !== '—' ? `User ${userId}` : 'Unnamed user')
+      };
+    });
+  }
+
+  /**
+   * Member details and count are already loaded when
+   * the page opens, so the popup can use the selected
+   * team directly without another API request.
+   */
+  openTeamMembers(team: Team): void {
+    this.selectedTeam = team;
+    this.membersLoading = false;
+    this.membersError = '';
+  }
+
+  closeTeamMembers(): void {
+    this.selectedTeam = null;
+    this.membersLoading = false;
+    this.membersError = '';
   }
 
   trackByTeamId(index: number, team: Team): number {
